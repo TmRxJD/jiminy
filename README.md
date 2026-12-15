@@ -1,4 +1,4 @@
-# Jiminy
+# Jiminy — Let the Evidence Be Your Guide
 
 You check the status of a file import, and the status request times out.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Updated the README title to showcase the skill's tagline.
+
 ## Initial public release
 
 - Published the standalone advisory skill and its version 1 observation contract.
