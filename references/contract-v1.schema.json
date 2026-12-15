@@ -1,0 +1,503 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Jiminy advisory contract v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/advice"
+    }
+  ],
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "outcome": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "repositoryGap": {
+      "type": "object",
+      "required": [
+        "kind",
+        "acs",
+        "question",
+        "evidence_needed",
+        "stop_when"
+      ],
+      "properties": {
+        "kind": {
+          "const": "repository"
+        },
+        "acs": {
+          "enum": [
+            "untried",
+            "exhausted"
+          ]
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence_needed": {
+          "$ref": "#/$defs/text"
+        },
+        "stop_when": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "additionalProperties": false
+    },
+    "inspectGap": {
+      "type": "object",
+      "required": [
+        "kind",
+        "acs",
+        "question",
+        "evidence_needed",
+        "stop_when"
+      ],
+      "properties": {
+        "kind": {
+          "const": "repository"
+        },
+        "acs": {
+          "const": "untried"
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence_needed": {
+          "$ref": "#/$defs/text"
+        },
+        "stop_when": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "additionalProperties": false
+    },
+    "exhaustedGap": {
+      "type": "object",
+      "required": [
+        "kind",
+        "acs",
+        "question",
+        "evidence_needed",
+        "stop_when"
+      ],
+      "properties": {
+        "kind": {
+          "const": "repository"
+        },
+        "acs": {
+          "const": "exhausted"
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence_needed": {
+          "$ref": "#/$defs/text"
+        },
+        "stop_when": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "additionalProperties": false
+    },
+    "externalGap": {
+      "type": "object",
+      "required": [
+        "kind",
+        "question",
+        "evidence_needed",
+        "stop_when"
+      ],
+      "properties": {
+        "kind": {
+          "const": "evidence"
+        },
+        "question": {
+          "$ref": "#/$defs/text"
+        },
+        "evidence_needed": {
+          "$ref": "#/$defs/text"
+        },
+        "stop_when": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "required": [
+        "proposed_outcome",
+        "uncertainty",
+        "next_decision"
+      ],
+      "properties": {
+        "proposed_outcome": {
+          "$ref": "#/$defs/text"
+        },
+        "uncertainty": {
+          "$ref": "#/$defs/text"
+        },
+        "next_decision": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "additionalProperties": false
+    },
+    "observation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "state",
+            "evidence"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/text"
+            },
+            "state": {
+              "const": "pending"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "state",
+            "evidence",
+            "outcome"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/text"
+            },
+            "state": {
+              "const": "terminal"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "outcome": {
+              "$ref": "#/$defs/outcome"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "state",
+            "evidence",
+            "blocker"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/text"
+            },
+            "state": {
+              "const": "blocked"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "blocker": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "state",
+            "evidence",
+            "gap"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/text"
+            },
+            "state": {
+              "const": "context_missing"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "gap": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/repositoryGap"
+                },
+                {
+                  "$ref": "#/$defs/externalGap"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "id",
+            "state",
+            "evidence",
+            "plan"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/text"
+            },
+            "state": {
+              "const": "plan_change"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "plan": {
+              "$ref": "#/$defs/plan"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "version",
+        "observed",
+        "seen"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "observed": {
+          "$ref": "#/$defs/observation"
+        },
+        "seen": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/key"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "advice": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "version",
+            "action",
+            "key",
+            "evidence"
+          ],
+          "properties": {
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "action": {
+              "const": "wait"
+            },
+            "key": {
+              "$ref": "#/$defs/key"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "version",
+            "action",
+            "key",
+            "evidence",
+            "outcome"
+          ],
+          "properties": {
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "action": {
+              "const": "reconcile"
+            },
+            "key": {
+              "$ref": "#/$defs/key"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "outcome": {
+              "$ref": "#/$defs/outcome"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "version",
+            "action",
+            "key",
+            "evidence",
+            "blocker"
+          ],
+          "properties": {
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "action": {
+              "const": "surface_blocker"
+            },
+            "key": {
+              "$ref": "#/$defs/key"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "blocker": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "version",
+            "action",
+            "key",
+            "evidence",
+            "gap"
+          ],
+          "properties": {
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "action": {
+              "const": "inspect_acs"
+            },
+            "key": {
+              "$ref": "#/$defs/key"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "gap": {
+              "$ref": "#/$defs/inspectGap"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "version",
+            "action",
+            "key",
+            "evidence",
+            "gap"
+          ],
+          "properties": {
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "action": {
+              "const": "research"
+            },
+            "key": {
+              "$ref": "#/$defs/key"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "gap": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/exhaustedGap"
+                },
+                {
+                  "$ref": "#/$defs/externalGap"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "version",
+            "action",
+            "key",
+            "evidence",
+            "plan"
+          ],
+          "properties": {
+            "version": {
+              "$ref": "#/$defs/version"
+            },
+            "action": {
+              "const": "handoff_wsnh"
+            },
+            "key": {
+              "$ref": "#/$defs/key"
+            },
+            "evidence": {
+              "$ref": "#/$defs/evidence"
+            },
+            "plan": {
+              "$ref": "#/$defs/plan"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}
