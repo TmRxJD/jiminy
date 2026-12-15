@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Documented installation, verification, and updates for Codex, Claude Code, and Hermes.
+
 - Updated the README title to showcase the skill's tagline.
 
 ## Initial public release

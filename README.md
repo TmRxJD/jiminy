@@ -46,11 +46,35 @@ A material change gets a new stable observation ID so Jiminy can advise on what 
 
 Python 3 and its standard library are sufficient.
 
-For manual use, read [SKILL.md](SKILL.md) or install its folder and supporting files through your agent client, then bring Jiminy an observation and the evidence behind it.
+For manual use, read [SKILL.md](SKILL.md) or install the skill below, then bring Jiminy an observation and the evidence behind it.
 
 The [integration reference](references/integration.md) gives the input formats and exit codes.
 
 Run the local checks with `python -B -m unittest discover -s tests`.
+
+## Install Jiminy
+
+1. Pick the install folder for your host. Here `~` means your home folder on Linux and your user profile folder on Windows.
+
+   | Host | Install folder | Verify in a new session |
+   | --- | --- | --- |
+   | [Codex](https://learn.chatgpt.com/docs/build-skills) | `~/.agents/skills/jiminy` | Find `jiminy` in `/skills` or type `$jiminy`. |
+   | [Claude Code](https://code.claude.com/docs/en/skills) | `~/.claude/skills/jiminy` | Find `jiminy` in `/skills` or type `/jiminy`. |
+   | [Hermes](https://hermesagent.com/docs/user-guide/features/skills) | `<active Hermes home>/skills/jiminy` | Check `hermes skills list`, then type `/jiminy` in chat. |
+
+   The [Hermes home](https://hermesagent.com/docs/user-guide/profiles) is usually `~/.hermes` for the default profile or `~/.hermes/profiles/<profile>` for a named profile. Use the profile's actual `HERMES_HOME` if customized. For a named profile, check with `hermes -p <profile> skills list`. If Hermes runs in WSL, use its Linux home.
+
+2. Create the parent `skills` folder if needed. If the skill is already installed, keep your existing copy. For a fresh install, run this in your terminal and replace `INSTALL_FOLDER` with the full path from the table.
+
+   ```sh
+   git clone --branch main https://github.com/TmRxJD/jiminy.git "INSTALL_FOLDER"
+   ```
+
+   You can also [download the repository as a ZIP](https://github.com/TmRxJD/jiminy/archive/refs/heads/main.zip). Extract the repository contents directly into the install folder so `SKILL.md` sits directly in `skills/jiminy/`. Keep `references/`, `scripts/`, and `tests/` next to `SKILL.md`.
+
+3. Open a new session in the same host or profile and check the skill using the table.
+
+To update an unmodified clone of this repository, run `git pull --ff-only origin main` from the installed folder. For a ZIP install or a customized copy, download the new version into a separate folder, compare the files, and merge any changes you want to keep.
 
 ## When the checkpoint calls for more
 
